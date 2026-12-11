@@ -496,8 +496,10 @@
           </div>
         </div>
         <div class="player-controls">
-          <button class="btn-cassette" id="playTapeBtn">▶ Вставить кассету и включить музыку</button>
+          <button class="btn-cassette" id="playTapeBtn" type="button">▶ Вставить кассету и включить музыку</button>
         </div>
+        <audio id="bgAudio" src="./retro_mix.mp3?v=2" preload="auto" loop playsinline webkit-playsinline controls
+               style="width:100%; height:36px; margin-top:9px; border-radius:10px; opacity:0.92;"></audio>
         <div class="tape-status" id="tapeStatus">Нажми Play: звук вставки кассеты + новогодний ретро-микс 90-х</div>
       </div>
     </section>
@@ -664,68 +666,80 @@
         setTimeout(() => (btn.textContent = "📋 Скопировать адрес (д. Калиновка, дом 2г)"), 2000);
       });
 
-      // 4. Кассетный плеер: Web Audio щелчок вставки + шуршание плёнки + retro_mix.mp3 (с резервным синтом)
+      // 4. Кассетный плеер (пуленепробиваемый для iOS Safari / Android Chrome / Telegram WebView):
+      // Синхронный bgAudio.play() строго внутри user-gesture click (без setTimeout!) + нативный <audio controls>
       const deck = document.getElementById("cassetteDeck");
       const playBtn = document.getElementById("playTapeBtn");
       const tapeStatus = document.getElementById("tapeStatus");
-      const bgAudio = new Audio("retro_mix.mp3");
-      bgAudio.loop = true;
-      bgAudio.volume = 0.72;
+      const bgAudio = document.getElementById("bgAudio");
+      bgAudio.volume = 1.0;
 
       let actx = null;
-      let isPlaying = false;
       let synthTimer = null;
-      let hissNode = null;
+      let synthActive = false;
 
       function getCtx() {
         if (!actx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
           actx = new Ctx();
         }
-        if (actx.state === "suspended") actx.resume();
+        if (actx.state === "suspended") actx.resume().catch(() => {});
         return actx;
       }
 
       function playCassetteInsertSfx() {
-        const ctx = getCtx();
-        const now = ctx.currentTime;
-        // Механический щелчок закрытия крышки кассетоприёмника (два быстрых клика)
-        [0, 0.14].forEach((offset, i) => {
-          const osc = ctx.createOscillator();
+        try {
+          const ctx = getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.12].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(i === 0 ? 220 : 340, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(55, now + offset + 0.05);
+            g.gain.setValueAtTime(0.32, now + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.065);
+          });
+          // Лёгкое шуршание ленты
+          const len = Math.floor(ctx.sampleRate * 0.55);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.10;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 2600;
           const g = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(i === 0 ? 220 : 340, now + offset);
-          osc.frequency.exponentialRampToValueAtTime(55, now + offset + 0.055);
-          g.gain.setValueAtTime(0.45, now + offset);
-          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.065);
-          osc.connect(g).connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.07);
-        });
-        // Короткое аналоговое шуршание ленты перед музыкой
-        const len = Math.floor(ctx.sampleRate * 0.9);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.12;
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 2600;
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, now + 0.16);
-        g.gain.linearRampToValueAtTime(0.28, now + 0.35);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-        src.connect(bp).connect(g).connect(ctx.destination);
-        src.start(now + 0.16);
+          g.gain.setValueAtTime(0.001, now + 0.12);
+          g.gain.linearRampToValueAtTime(0.20, now + 0.25);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          src.connect(bp).connect(g).connect(ctx.destination);
+          src.start(now + 0.12);
+        } catch {}
+      }
+
+      function stopFallbackSynth() {
+        synthActive = false;
+        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
       }
 
       function startFallbackRetroSynth() {
         const ctx = getCtx();
+        if (!ctx) return;
+        stopFallbackSynth();
+        synthActive = true;
+        deck.classList.add("playing");
+        playBtn.textContent = "⏸ Поставить кассету на паузу";
         const melody = [329.6, 329.6, 329.6, 0, 329.6, 329.6, 329.6, 0, 329.6, 392.0, 261.6, 293.7, 329.6, 0, 0, 0];
         let step = 0;
         synthTimer = setInterval(() => {
-          if (!isPlaying) return;
+          if (!synthActive) return;
           const freq = melody[step % melody.length];
           step++;
           if (!freq) return;
@@ -738,7 +752,7 @@
           lp.type = "lowpass";
           lp.frequency.value = 1100;
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          g.gain.linearRampToValueAtTime(0.16, now + 0.02);
           g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
           osc.connect(lp).connect(g).connect(ctx.destination);
           osc.start(now);
@@ -746,33 +760,61 @@
         }, 300);
       }
 
-      function stopMusic() {
-        isPlaying = false;
-        bgAudio.pause();
-        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-        deck.classList.remove("playing");
-        playBtn.textContent = "▶ Вставить кассету и включить музыку";
-        tapeStatus.textContent = "Кассета на паузе — нажми Play, чтобы продолжить";
+      function fmtSec(s) {
+        if (!isFinite(s) || s < 0) return "00:00";
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
       }
 
-      playBtn.addEventListener("click", () => {
-        if (isPlaying) {
-          stopMusic();
-          return;
-        }
-        isPlaying = true;
+      bgAudio.addEventListener("playing", () => {
+        stopFallbackSynth();
         deck.classList.add("playing");
         playBtn.textContent = "⏸ Поставить кассету на паузу";
-        tapeStatus.textContent = "🔊 Щелчок... плёнка крутится: играет новогодний ретро-микс!";
-        playCassetteInsertSfx();
+        tapeStatus.textContent = "🔊 Плёнка крутится: играет новогодний ретро-микс!";
+      });
 
-        setTimeout(() => {
-          if (!isPlaying) return;
-          bgAudio.play().catch(() => {
-            tapeStatus.textContent = "🔊 Играет встроенный ретро-синтезатор (файл retro_mix.mp3 не найден рядом)";
+      bgAudio.addEventListener("waiting", () => {
+        tapeStatus.textContent = "⏳ Загружаю аудиокассету…";
+      });
+
+      bgAudio.addEventListener("timeupdate", () => {
+        if (!bgAudio.paused) {
+          tapeStatus.textContent = `🔊 Играет ретро-микс • ${fmtSec(bgAudio.currentTime)} / ${fmtSec(bgAudio.duration || 55.6)}`;
+        }
+      });
+
+      bgAudio.addEventListener("pause", () => {
+        if (!synthActive) {
+          deck.classList.remove("playing");
+          playBtn.textContent = "▶ Вставить кассету и включить музыку";
+          tapeStatus.textContent = "Кассета на паузе — нажми Play, чтобы продолжить";
+        }
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (!bgAudio.paused || synthActive) {
+          bgAudio.pause();
+          stopFallbackSynth();
+          deck.classList.remove("playing");
+          playBtn.textContent = "▶ Вставить кассету и включить музыку";
+          tapeStatus.textContent = "Кассета на паузе";
+          return;
+        }
+
+        // ВАЖНО ДЛЯ ТЕЛЕФОНОВ: вызываем bgAudio.play() СИНХРОННО внутри клика!
+        tapeStatus.textContent = "⏳ Запускаю кассету…";
+        playCassetteInsertSfx();
+        const playPromise = bgAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(() => {
+            deck.classList.add("playing");
+            playBtn.textContent = "⏸ Поставить кассету на паузу";
+          }).catch(() => {
+            tapeStatus.textContent = "🔊 Включён резервный ретро-синт (или нажми ▶ на полоске плеера ниже)";
             startFallbackRetroSynth();
           });
-        }, 380);
+        }
       });
 
       // 5. Интерактивная RSVP форма + сохранение в localStorage
