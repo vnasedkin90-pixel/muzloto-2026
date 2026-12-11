@@ -188,30 +188,103 @@
       justify-content: space-between;
     }
     .reel {
-      width: 34px;
-      height: 34px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: radial-gradient(circle, #0f172a 28%, #f8fafc 30%, #f8fafc 60%, #5c280b 62%);
-      border: 2px solid #92400e;
+      background:
+        repeating-conic-gradient(from 0deg, #0f172a 0deg 22deg, #f8fafc 22deg 60deg),
+        radial-gradient(circle, #0f172a 32%, #f8fafc 34%);
+      border: 5px solid #5c280b;
+      box-shadow: inset 0 0 0 4px #f8fafc, 0 0 0 2px #92400e;
       position: relative;
+      will-change: transform;
     }
-    .reel::before, .reel::after {
+    .reel::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      background: #0b1120;
+      border: 2px dashed #e2e8f0;
+    }
+    .reel::after {
       content: "";
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 20px;
-      height: 3px;
-      background: #0f172a;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fbbf24;
       transform: translate(-50%, -50%);
     }
-    .reel::after { transform: translate(-50%, -50%) rotate(90deg); }
     .cassette-deck.playing .reel {
-      animation: spin 1.6s linear infinite;
+      animation: spin 1.35s linear infinite;
     }
     @keyframes spin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
+    }
+
+    /* Приветственный экран-конверт (показывается только если браузер телефона запретил автозапуск звука без касания) */
+    .welcome-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: radial-gradient(circle at 50% 35%, rgba(225, 29, 72, 0.34), rgba(10, 15, 36, 0.96) 70%);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .welcome-gate.visible { display: flex; }
+    .welcome-gate.hiding { opacity: 0; pointer-events: none; }
+    .gate-box {
+      max-width: 360px;
+      width: 100%;
+      background: rgba(20, 27, 54, 0.95);
+      border: 2px solid #fbbf24;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 42, 95, 0.35);
+    }
+    .gate-icon {
+      font-size: 54px;
+      margin-bottom: 10px;
+      animation: bounceGate 1.4s ease-in-out infinite;
+    }
+    @keyframes bounceGate {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    .gate-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 6px;
+    }
+    .gate-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+    .gate-cta {
+      display: inline-block;
+      width: 100%;
+      background: linear-gradient(135deg, #ff2a5f, #f59e0b);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: none;
+      box-shadow: 0 8px 22px rgba(255, 42, 95, 0.45);
+      cursor: pointer;
     }
     .tape-meter {
       font-family: Consolas, monospace;
@@ -469,6 +542,16 @@
   <canvas id="confettiCanvas"></canvas>
   <div class="snow-layer" id="snowLayer"></div>
 
+  <!-- Экран-конверт для мгновенного запуска музыки одним касанием, если мобильный браузер блокирует автостарт -->
+  <div class="welcome-gate" id="welcomeGate">
+    <div class="gate-box">
+      <div class="gate-icon">📼🎄</div>
+      <div class="gate-title">Вам VIP-приглашение!</div>
+      <div class="gate-sub">Новогодний огонёк 90-х и 2000-х<br />26 декабря, 17:00 • д. Калиновка, дом 2г</div>
+      <button type="button" class="gate-cta" id="openInviteBtn">🔊 ОТКРЫТЬ С МУЗЫКОЙ</button>
+    </div>
+  </div>
+
   <div class="shell">
     <div class="garland">
       <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -498,10 +581,10 @@
         <div class="player-controls">
           <button class="btn-cassette" id="playTapeBtn" type="button">▶ Включить припев «Новый год к нам мчится!»</button>
         </div>
-        <audio id="bgAudio" preload="auto" loop playsinline webkit-playsinline controls
+        <audio id="bgAudio" autoplay preload="auto" loop playsinline webkit-playsinline controls
                style="width:100%; height:40px; margin-top:10px; border-radius:10px;">
-          <source src="chorus.m4a?v=3" type="audio/mp4" />
-          <source src="chorus.mp3?v=3" type="audio/mpeg" />
+          <source src="chorus.m4a?v=4" type="audio/mp4" />
+          <source src="chorus.mp3?v=4" type="audio/mpeg" />
         </audio>
         <div class="tape-status" id="tapeStatus">Нажми кнопку выше или ▶ на плеере — заиграет припев!</div>
       </div>
@@ -669,12 +752,12 @@
         setTimeout(() => (btn.textContent = "📋 Скопировать адрес (д. Калиновка, дом 2г)"), 2000);
       });
 
-      // 4. Кассетный плеер (чистый аппаратный HTML5 <audio> без конфликтующего AudioContext):
-      // На iOS Safari чистый <audio> играет громко даже при включённом боковом беззвучном режиме!
+      // 4. Кассетный плеер с автозапуском при входе и моментальным вращением катушек (дырочек) кассеты
       const deck = document.getElementById("cassetteDeck");
       const playBtn = document.getElementById("playTapeBtn");
       const tapeStatus = document.getElementById("tapeStatus");
       const bgAudio = document.getElementById("bgAudio");
+      const welcomeGate = document.getElementById("welcomeGate");
 
       function fmtSec(s) {
         if (!isFinite(s) || s < 0) return "00:00";
@@ -683,10 +766,38 @@
         return String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
       }
 
+      function hideGate() {
+        if (!welcomeGate.classList.contains("visible")) return;
+        welcomeGate.classList.add("hiding");
+        setTimeout(() => welcomeGate.classList.remove("visible", "hiding"), 350);
+      }
+
+      function startPlaybackSync() {
+        bgAudio.muted = false;
+        const p = bgAudio.play();
+        if (p && typeof p.then === "function") {
+          return p.then(() => {
+            deck.classList.add("playing");
+            playBtn.textContent = "⏸ Пауза";
+            tapeStatus.textContent = "🔊 Играет: «Новый год к нам мчится!»";
+            hideGate();
+            return true;
+          }).catch(() => false);
+        }
+        return Promise.resolve(!bgAudio.paused);
+      }
+
+      bgAudio.addEventListener("play", () => {
+        deck.classList.add("playing");
+        playBtn.textContent = "⏸ Пауза";
+        hideGate();
+      });
+
       bgAudio.addEventListener("playing", () => {
         deck.classList.add("playing");
         playBtn.textContent = "⏸ Пауза";
         tapeStatus.textContent = "🔊 Играет: «Новый год к нам мчится!»";
+        hideGate();
       });
 
       bgAudio.addEventListener("waiting", () => {
@@ -695,6 +806,7 @@
 
       bgAudio.addEventListener("timeupdate", () => {
         if (!bgAudio.paused) {
+          deck.classList.add("playing");
           tapeStatus.textContent = `🔊 Новый год к нам мчится! • ${fmtSec(bgAudio.currentTime)} / ${fmtSec(bgAudio.duration || 29.5)}`;
         }
       });
@@ -707,7 +819,34 @@
 
       bgAudio.addEventListener("error", () => {
         const code = bgAudio.error ? bgAudio.error.code : "?";
-        tapeStatus.textContent = `⚠ Не удалось загрузить трек (код ${code}). Нажмите ▶ на плеере или обновите страницу.`;
+        tapeStatus.textContent = `⚠ Не удалось загрузить трек (код ${code}). Нажмите ▶ на плеере.`;
+      });
+
+      // Пробуем автоматический запуск сразу при открытии страницы;
+      // если мобильный браузер (iOS/Android) блокирует звук до касания — показываем праздничный конверт «Открыть с музыкой»
+      function tryAutoStart() {
+        startPlaybackSync().then(ok => {
+          if (!ok && bgAudio.paused) {
+            welcomeGate.classList.add("visible");
+          }
+        });
+      }
+
+      if (document.readyState === "complete" || document.readyState === "interactive") {
+        tryAutoStart();
+      } else {
+        document.addEventListener("DOMContentLoaded", tryAutoStart);
+      }
+
+      // Одно касание в любом месте приветственного экрана мгновенно открывает приглашение, запускает музыку и крутит катушки!
+      welcomeGate.addEventListener("click", () => {
+        startPlaybackSync().then(ok => {
+          if (!ok) {
+            bgAudio.load();
+            bgAudio.play().catch(() => {});
+          }
+          hideGate();
+        });
       });
 
       playBtn.addEventListener("click", () => {
@@ -716,17 +855,14 @@
           return;
         }
         tapeStatus.textContent = "⏳ Запускаю припев…";
-        bgAudio.muted = false;
-        const p = bgAudio.play();
-        if (p && typeof p.then === "function") {
-          p.catch(err => {
-            // Если аудио ещё не было загружено в мобильном браузере — принудительно load() + play()
+        startPlaybackSync().then(ok => {
+          if (!ok) {
             bgAudio.load();
-            bgAudio.play().catch(err2 => {
-              tapeStatus.textContent = `Нажмите ▶ прямо на серой полоске плеера ниже (${err2.name || err.name})`;
+            bgAudio.play().catch(err => {
+              tapeStatus.textContent = `Нажмите ▶ прямо на полоске плеера ниже (${err.name || "autoplay"})`;
             });
-          });
-        }
+          }
+        });
       });
 
       // 5. Интерактивная RSVP форма + сохранение в localStorage
