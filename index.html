@@ -558,11 +558,11 @@
             <rect x="302" y="34" width="26" height="20" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.5" />
             <polygon points="298,35 315,18 332,35" fill="#dc2626" />
             <rect x="311" y="40" width="8" height="8" fill="#fef08a" />
-            <text x="235" y="16" fill="#fde047" font-size="11" font-weight="bold" font-family="Segoe UI">★ Дом №26 (мы здесь!)</text>
+            <text x="215" y="16" fill="#fde047" font-size="11" font-weight="bold" font-family="Segoe UI">★ д. Калиновка, дом 2г</text>
           </svg>
           <div style="font-size:13.5px; font-weight:700; color:#fff;">Дачный клуб «Тёплая гостиная»</div>
-          <div style="font-size:12.5px; color:#cbd5e1; margin-top:2px;">СНТ «Ностальгия», дом №26 • Координаты: 55.7526° N, 37.6226° E</div>
-          <button class="btn-copy" id="copyAddrBtn">📋 Скопировать адрес дачи</button>
+          <div style="font-size:13px; color:#e0f2fe; margin-top:3px; font-weight:600;">деревня Калиновка, дом 2г</div>
+          <button class="btn-copy" id="copyAddrBtn">📋 Скопировать адрес (д. Калиновка, дом 2г)</button>
         </div>
         <div class="info-row" style="font-size:12.5px;">
           <b>🤫 Важная памятка дачи:</b> на улице мороз (выходы на воздух короткие, 5–7 минут), а <b>после 00:00 на улице соблюдаем режим тишины</b> — все песни и дискотека внутри тёплого дома!
@@ -657,11 +657,11 @@
       });
 
       document.getElementById("copyAddrBtn").addEventListener("click", () => {
-        const addr = "Дачный клуб «Тёплая гостиная», СНТ «Ностальгия», дом №26 (55.7526, 37.6226)";
+        const addr = "деревня Калиновка, дом 2г";
         if (navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
         const btn = document.getElementById("copyAddrBtn");
         btn.textContent = "✔ Адрес скопирован!";
-        setTimeout(() => (btn.textContent = "📋 Скопировать адрес дачи"), 2000);
+        setTimeout(() => (btn.textContent = "📋 Скопировать адрес (д. Калиновка, дом 2г)"), 2000);
       });
 
       // 4. Кассетный плеер: Web Audio щелчок вставки + шуршание плёнки + retro_mix.mp3 (с резервным синтом)
