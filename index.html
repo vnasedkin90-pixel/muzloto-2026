@@ -893,29 +893,30 @@
 🎶 Хит на дискотеку: ${data.hit}` : "");
 
         const encoded = encodeURIComponent(shareText);
-        const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://vnasedkin90-pixel.github.io/muzloto-2026/")}&text=${encoded}`;
+        const tgDirectUrl = `https://t.me/NASEDKINVA?text=${encoded}`;
         const waShareUrl = `https://wa.me/?text=${encoded}`;
 
         res.style.display = "block";
         res.innerHTML = `
-          <div style="font-weight:800; color:#4ade80; margin-bottom:5px;">✔ Готово, ${data.name}! Теперь отправь ответ организатору в 1 клик:</div>
+          <div style="font-weight:800; color:#4ade80; margin-bottom:5px;">✔ Готово, ${data.name}! Последний шаг — отправь ответ организатору:</div>
           <div><b>Статус:</b> ${data.status}</div>
           <div><b>Напитки:</b> ${data.drinks.join(", ") || "решу на месте"}</div>
           ${data.hit ? `<div><b>Заказ в плейлист:</b> ${data.hit}</div>` : ""}
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-            <a href="${tgShareUrl}" target="_blank" rel="noopener"
-               style="display:block; text-align:center; text-decoration:none; background:#229ED9; color:#fff; font-weight:800; font-size:12.5px; padding:10px 8px; border-radius:10px;">
-              ✈️ В Telegram
-            </a>
+          <a href="${tgDirectUrl}" target="_blank" rel="noopener"
+             style="display:block; text-align:center; text-decoration:none; background:linear-gradient(135deg,#229ED9,#1d7fb8); color:#fff; font-weight:900; font-size:14px; padding:13px 12px; border-radius:12px; margin-top:11px; box-shadow:0 6px 18px rgba(34,158,217,0.4);">
+            ✈️ ОТПРАВИТЬ В TELEGRAM (@NASEDKINVA)
+          </a>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
             <a href="${waShareUrl}" target="_blank" rel="noopener"
-               style="display:block; text-align:center; text-decoration:none; background:#25D366; color:#0b2415; font-weight:800; font-size:12.5px; padding:10px 8px; border-radius:10px;">
+               style="display:block; text-align:center; text-decoration:none; background:rgba(37,211,102,0.18); border:1px solid #25D366; color:#bbf7d0; font-weight:700; font-size:12px; padding:9px 8px; border-radius:10px;">
               💬 В WhatsApp
             </a>
+            <button type="button" class="btn-copy" id="nativeShareBtn" style="margin-top:0; border-color:#fbbf24; color:#fef08a; background:rgba(251,191,36,0.16); font-size:12px; padding:9px 8px;">
+              📤 Поделиться / Копия
+            </button>
           </div>
-          <button type="button" class="btn-copy" id="nativeShareBtn" style="margin-top:8px; border-color:#fbbf24; color:#fef08a; background:rgba(251,191,36,0.16);">
-            📤 Отправить в другой мессенджер / Скопировать
-          </button>
         `;
+        res.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
         document.getElementById("nativeShareBtn").onclick = async () => {
           const btn = document.getElementById("nativeShareBtn");
@@ -928,8 +929,8 @@
           if (navigator.clipboard) {
             navigator.clipboard.writeText(shareText).catch(() => {});
           }
-          btn.textContent = "✔ Текст скопирован! Просто вставь в мессенджер";
-          setTimeout(() => (btn.textContent = "📤 Отправить в другой мессенджер / Скопировать"), 2500);
+          btn.textContent = "✔ Скопировано!";
+          setTimeout(() => (btn.textContent = "📤 Поделиться / Копия"), 2500);
         };
       }
 
