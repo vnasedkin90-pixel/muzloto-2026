@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Новогодний огонёк 90-х и 2000-х • Приглашение 26 декабря</title>
+  <style>
+    :root {
+      --bg: #0a0f24;
+      --bg2: #1a1038;
+      --card: rgba(20, 27, 54, 0.88);
+      --card-border: rgba(148, 163, 184, 0.24);
+      --neon-red: #ff2a5f;
+      --neon-gold: #fbbf24;
+      --neon-cyan: #38bdf8;
+      --neon-green: #4ade80;
+      --text: #f8fafc;
+      --muted: #b6c2d6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 15% 12%, rgba(255,42,95,0.22), transparent 45%),
+                  radial-gradient(circle at 88% 28%, rgba(56,189,248,0.18), transparent 45%),
+                  linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, #0b091c 100%);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Конфетти и снег */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.45);
+      user-select: none;
+      animation: snowfall linear infinite;
+    }
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.7; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Мобильный контейнер */
+    .shell {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Неоновая гирлянда */
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      padding: 2px 6px 4px;
+    }
+    .bulb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      animation: twinkle 1.6s ease-in-out infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ff2a5f; box-shadow: 0 0 12px #ff2a5f; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 12px #4ade80; animation-delay: 1.2s; }
+    @keyframes twinkle {
+      from { opacity: 0.45; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Герой-блок */
+    .hero {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 22px;
+      padding: 18px 16px 18px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    }
+    .vip-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #dc2626, #ff2a5f);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.16;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h2 {
+      margin: 5px 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .hero-meme {
+      font-size: 12.5px;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin: 10px 0 14px;
+      font-weight: 600;
+    }
+
+    /* Интерактивный кассетный плеер */
+    .cassette-deck {
+      background: #11182c;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 12px;
+      position: relative;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.6), 0 0 24px rgba(255,42,95,0.22);
+    }
+    .cassette-label {
+      background: #fefce8;
+      border-radius: 10px;
+      overflow: hidden;
+      padding-bottom: 10px;
+    }
+    .cassette-stripe {
+      background: linear-gradient(90deg, #dc2626, #e11d48);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 3px solid #f59e0b;
+    }
+    .cassette-name {
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 900;
+      margin: 7px 0 8px;
+      letter-spacing: 0.3px;
+    }
+    .tape-window {
+      width: 78%;
+      margin: 0 auto;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .reel {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0f172a 28%, #f8fafc 30%, #f8fafc 60%, #5c280b 62%);
+      border: 2px solid #92400e;
+      position: relative;
+    }
+    .reel::before, .reel::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 20px;
+      height: 3px;
+      background: #0f172a;
+      transform: translate(-50%, -50%);
+    }
+    .reel::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .cassette-deck.playing .reel {
+      animation: spin 1.6s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .tape-meter {
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      color: #fbbf24;
+      letter-spacing: 1px;
+    }
+
+    .player-controls {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-cassette {
+      flex: 1;
+      background: linear-gradient(135deg, #e11d48, #f59e0b);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.38);
+      transition: transform 0.12s;
+    }
+    .btn-cassette:active { transform: scale(0.97); }
+    .tape-status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Таймер обратного отсчёта */
+    .countdown-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .section-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      margin-bottom: 8px;
+    }
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .t-box {
+      background: rgba(10, 15, 36, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+    .t-val {
+      font-family: Consolas, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+    .t-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Интерактивные вкладки карточек */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 9px 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(225,29,72,0.32), rgba(245,158,11,0.22));
+      border-color: var(--neon-gold);
+      color: #fff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .info-row {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .info-row b { color: #fde047; }
+
+    .dress-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .dress-chip {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 12.5px;
+    }
+    .dress-chip .emo { font-size: 24px; display: block; margin-bottom: 4px; }
+
+    .map-card {
+      background: linear-gradient(135deg, #0f1b38, #14284f);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .btn-copy {
+      width: 100%;
+      margin-top: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid var(--neon-cyan);
+      color: #e0f2fe;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* RSVP Форма */
+    .rsvp-card h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: #fff;
+    }
+    .rsvp-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"] {
+      width: 100%;
+      background: rgba(10, 15, 36, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input[type="text"]:focus { border-color: var(--neon-gold); }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .choice-pill {
+      flex: 1 1 calc(50% - 7px);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+    .choice-pill.selected {
+      background: rgba(74, 222, 128, 0.18);
+      border-color: var(--neon-green);
+      color: #fff;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #ff2a5f, #f59e0b);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 42, 95, 0.42);
+      margin-top: 4px;
+    }
+    .btn-submit:active { transform: scale(0.98); }
+
+    .rsvp-result {
+      display: none;
+      margin-top: 12px;
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="snow-layer" id="snowLayer"></div>
+
+  <div class="shell">
+    <div class="garland">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <section class="hero">
+      <div class="vip-pill">★ VIP-приглашение • 26 декабря • 17:00 ★</div>
+      <h1>НОВОГОДНИЙ ОГОНЁК</h1>
+      <h2>90-х и 2000-х • Итоги года &amp; МузЛото</h2>
+      <div class="hero-meme">«Давай после праздников? НЕТ, давай 26 декабря в 17:00!»</div>
+
+      <div class="cassette-deck" id="cassetteDeck">
+        <div class="cassette-label">
+          <div class="cassette-stripe">
+            <span>TDK • C-90 • SIDE A</span>
+            <span>ДАЧА 2026</span>
+          </div>
+          <div class="cassette-name">МУЗЛОТО-2026: НОВОГОДНИЙ РЕТРО-МИКС</div>
+          <div class="tape-window">
+            <div class="reel"></div>
+            <div class="tape-meter">100 · 50 · 0</div>
+            <div class="reel"></div>
+          </div>
+        </div>
+        <div class="player-controls">
+          <button class="btn-cassette" id="playTapeBtn">▶ Вставить кассету и включить музыку</button>
+        </div>
+        <div class="tape-status" id="tapeStatus">Нажми Play: звук вставки кассеты + новогодний ретро-микс 90-х</div>
+      </div>
+    </section>
+
+    <section class="countdown-card">
+      <div class="section-tag">⏳ До старта первого раунда (26 декабря, 17:00)</div>
+      <div class="timer-grid">
+        <div class="t-box"><div class="t-val" id="cdDays">00</div><div class="t-lbl">дней</div></div>
+        <div class="t-box"><div class="t-val" id="cdHours">00</div><div class="t-lbl">часов</div></div>
+        <div class="t-box"><div class="t-val" id="cdMins">00</div><div class="t-lbl">минут</div></div>
+        <div class="t-box"><div class="t-val" id="cdSecs">00</div><div class="t-lbl">секунд</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="program">🎶 Что будет</button>
+        <button class="tab-btn" data-tab="dress">🧥 Дресс-код</button>
+        <button class="tab-btn" data-tab="location">📍 Локация</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-program">
+        <div class="info-list">
+          <div class="info-row">
+            <b>🕒 Таймлайн 26 декабря (суббота):</b><br />
+            17:00 — Сбор, фуршет и секретные роли «Номинация года»<br />
+            17:25 — Раунд 1 «Золотые 90-е» &amp; Раунд 2 «Нулевые на репите»<br />
+            18:35 — ТВ-баттл по клипам + Раунд 3 «Кино и ТВ из детства»<br />
+            19:35 — Финал «Новогодний микс», призы и дискотека!
+          </div>
+          <div class="info-row">
+            <b>🍕 Еда и напитки:</b> горячая пицца, закуски, ром-кола, пиво, вино + вкусные безалкогольные напитки (никаких штрафных рюмок!).
+          </div>
+          <div class="info-row">
+            <b>🎟 Участие и фишка:</b> <b>2 000 ₽ с человека</b> (всё включено). Вход строго по билетам / секретным ролям — твой бланк лото и маркер уже ждут на месте!
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-dress">
+        <div class="dress-grid">
+          <div class="dress-chip"><span class="emo">🧥</span><b>Олимпийки 90-х</b><br />Яркий ретро-спорт и вайб двора</div>
+          <div class="dress-chip"><span class="emo">🦌</span><b>Свитеры с оленями</b><br />Уютный дачный новогодний шик</div>
+          <div class="dress-chip"><span class="emo">✨</span><b>Блеск нулевых</b><br />Пайетки, стразы, мишура и MTV</div>
+          <div class="dress-chip"><span class="emo">🧣</span><b>Тёплая куртка</b><br />На улице мороз — на перекуры 5–7 мин</div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-location">
+        <div class="map-card">
+          <svg viewBox="0 0 360 110" width="100%" style="display:block; border-radius:10px; margin-bottom:8px;">
+            <rect width="360" height="110" fill="#0b1530" />
+            <path d="M 18 92 Q 110 88 165 58 T 315 36" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="7 5" />
+            <circle cx="24" cy="92" r="6" fill="#94a3b8" />
+            <text x="16" y="78" fill="#cbd5e1" font-size="10" font-family="Segoe UI">Город</text>
+            <polygon points="278,50 288,26 298,50" fill="#15803d" />
+            <polygon points="334,54 343,32 352,54" fill="#166534" />
+            <rect x="302" y="34" width="26" height="20" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.5" />
+            <polygon points="298,35 315,18 332,35" fill="#dc2626" />
+            <rect x="311" y="40" width="8" height="8" fill="#fef08a" />
+            <text x="235" y="16" fill="#fde047" font-size="11" font-weight="bold" font-family="Segoe UI">★ Дом №26 (мы здесь!)</text>
+          </svg>
+          <div style="font-size:13.5px; font-weight:700; color:#fff;">Дачный клуб «Тёплая гостиная»</div>
+          <div style="font-size:12.5px; color:#cbd5e1; margin-top:2px;">СНТ «Ностальгия», дом №26 • Координаты: 55.7526° N, 37.6226° E</div>
+          <button class="btn-copy" id="copyAddrBtn">📋 Скопировать адрес дачи</button>
+        </div>
+        <div class="info-row" style="font-size:12.5px;">
+          <b>🤫 Важная памятка дачи:</b> на улице мороз (выходы на воздух короткие, 5–7 минут), а <b>после 00:00 на улице соблюдаем режим тишины</b> — все песни и дискотека внутри тёплого дома!
+        </div>
+      </div>
+    </section>
+
+    <section class="card rsvp-card">
+      <h3>📝 Подтверди участие до 20 декабря</h3>
+      <div class="rsvp-sub">Места у микрофона ограничены — заполни короткую анкету гостя!</div>
+
+      <form id="rsvpForm">
+        <div class="field">
+          <label for="guestName">Твоё имя</label>
+          <input type="text" id="guestName" placeholder="Например: Алексей или Катя" required />
+        </div>
+
+        <div class="field">
+          <label>Планы на 26 декабря (17:00)</label>
+          <div class="choice-grid" id="statusChoices">
+            <div class="choice-pill selected" data-val="Я в деле! (Приду)">🔥 Я в деле! (Приду)</div>
+            <div class="choice-pill" data-val="К сожалению, не смогу">😢 Не смогу</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Что будешь пить? (можно выбрать несколько)</label>
+          <div class="choice-grid" id="drinkChoices">
+            <div class="choice-pill selected" data-val="Ром-кола">🍹 Буду пить ром-колу</div>
+            <div class="choice-pill" data-val="Вино">🍷 Вино</div>
+            <div class="choice-pill" data-val="Пиво">🍺 Пиво</div>
+            <div class="choice-pill" data-val="Безалкогольное">🥤 Безалкогольное</div>
+            <div class="choice-pill" data-val="Буду за рулём">🚗 Буду за рулём</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="favHit">Любимый хит 90-х или 2000-х (для дискотеки!)</label>
+          <input type="text" id="favHit" placeholder="Например: Руки Вверх — Крошка моя" />
+        </div>
+
+        <button type="submit" class="btn-submit">🎉 Я В ДЕЛЕ! ПОДТВЕРДИТЬ</button>
+      </form>
+
+      <div class="rsvp-result" id="rsvpResult"></div>
+    </section>
+
+    <div class="footer-note">
+      «Не трогай, это на вечеринку!» • Новогодний огонёк 90-х и 2000-х • 26 декабря 2026
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // 1. Декоративный снегопад
+      const snowLayer = document.getElementById("snowLayer");
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("div");
+        el.className = "flake";
+        el.textContent = i % 3 === 0 ? "❄" : "•";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (9 + Math.random() * 11) + "px";
+        el.style.animationDuration = (7 + Math.random() * 9) + "s";
+        el.style.animationDelay = (-Math.random() * 12) + "s";
+        snowLayer.appendChild(el);
+      }
+
+      // 2. Таймер обратного отсчёта до 26 декабря 2026 17:00
+      const targetDate = new Date(2026, 11, 26, 17, 0, 0).getTime();
+      function tickCountdown() {
+        const diff = Math.max(0, targetDate - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+        document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+        document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+        document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+      }
+      tickCountdown();
+      setInterval(tickCountdown, 1000);
+
+      // 3. Вкладки карточек («Что будет», «Дресс-код», «Локация»)
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.getElementById("copyAddrBtn").addEventListener("click", () => {
+        const addr = "Дачный клуб «Тёплая гостиная», СНТ «Ностальгия», дом №26 (55.7526, 37.6226)";
+        if (navigator.clipboard) navigator.clipboard.writeText(addr).catch(() => {});
+        const btn = document.getElementById("copyAddrBtn");
+        btn.textContent = "✔ Адрес скопирован!";
+        setTimeout(() => (btn.textContent = "📋 Скопировать адрес дачи"), 2000);
+      });
+
+      // 4. Кассетный плеер: Web Audio щелчок вставки + шуршание плёнки + retro_mix.mp3 (с резервным синтом)
+      const deck = document.getElementById("cassetteDeck");
+      const playBtn = document.getElementById("playTapeBtn");
+      const tapeStatus = document.getElementById("tapeStatus");
+      const bgAudio = new Audio("retro_mix.mp3");
+      bgAudio.loop = true;
+      bgAudio.volume = 0.72;
+
+      let actx = null;
+      let isPlaying = false;
+      let synthTimer = null;
+      let hissNode = null;
+
+      function getCtx() {
+        if (!actx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          actx = new Ctx();
+        }
+        if (actx.state === "suspended") actx.resume();
+        return actx;
+      }
+
+      function playCassetteInsertSfx() {
+        const ctx = getCtx();
+        const now = ctx.currentTime;
+        // Механический щелчок закрытия крышки кассетоприёмника (два быстрых клика)
+        [0, 0.14].forEach((offset, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(i === 0 ? 220 : 340, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(55, now + offset + 0.055);
+          g.gain.setValueAtTime(0.45, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.065);
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.07);
+        });
+        // Короткое аналоговое шуршание ленты перед музыкой
+        const len = Math.floor(ctx.sampleRate * 0.9);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.12;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 2600;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + 0.16);
+        g.gain.linearRampToValueAtTime(0.28, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+        src.connect(bp).connect(g).connect(ctx.destination);
+        src.start(now + 0.16);
+      }
+
+      function startFallbackRetroSynth() {
+        const ctx = getCtx();
+        const melody = [329.6, 329.6, 329.6, 0, 329.6, 329.6, 329.6, 0, 329.6, 392.0, 261.6, 293.7, 329.6, 0, 0, 0];
+        let step = 0;
+        synthTimer = setInterval(() => {
+          if (!isPlaying) return;
+          const freq = melody[step % melody.length];
+          step++;
+          if (!freq) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.value = freq;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 1100;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(lp).connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }, 300);
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        bgAudio.pause();
+        if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+        deck.classList.remove("playing");
+        playBtn.textContent = "▶ Вставить кассету и включить музыку";
+        tapeStatus.textContent = "Кассета на паузе — нажми Play, чтобы продолжить";
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (isPlaying) {
+          stopMusic();
+          return;
+        }
+        isPlaying = true;
+        deck.classList.add("playing");
+        playBtn.textContent = "⏸ Поставить кассету на паузу";
+        tapeStatus.textContent = "🔊 Щелчок... плёнка крутится: играет новогодний ретро-микс!";
+        playCassetteInsertSfx();
+
+        setTimeout(() => {
+          if (!isPlaying) return;
+          bgAudio.play().catch(() => {
+            tapeStatus.textContent = "🔊 Играет встроенный ретро-синтезатор (файл retro_mix.mp3 не найден рядом)";
+            startFallbackRetroSynth();
+          });
+        }, 380);
+      });
+
+      // 5. Интерактивная RSVP форма + сохранение в localStorage
+      let selectedStatus = "Я в деле! (Приду)";
+      document.querySelectorAll("#statusChoices .choice-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll("#statusChoices .choice-pill").forEach(p => p.classList.remove("selected"));
+          pill.classList.add("selected");
+          selectedStatus = pill.dataset.val;
+        });
+      });
+
+      document.querySelectorAll("#drinkChoices .choice-pill").forEach(pill => {
+        pill.addEventListener("click", () => pill.classList.toggle("selected"));
+      });
+
+      function renderSavedRsvp(data) {
+        const res = document.getElementById("rsvpResult");
+        const shareText = `🎄 RSVP на «Новогодний огонёк 26 декабря»:
+Имя: ${data.name}
+Статус: ${data.status}
+Напитки: ${data.drinks.join(", ") || "на месте определюсь"}${data.hit ? `
+Любимый хит: ${data.hit}` : ""}`;
+        res.style.display = "block";
+        res.innerHTML = `
+          <div style="font-weight:800; color:#4ade80; margin-bottom:4px;">✔ Ответ сохранён! До встречи 26 декабря, ${data.name}!</div>
+          <div><b>Статус:</b> ${data.status}</div>
+          <div><b>Напитки:</b> ${data.drinks.join(", ") || "решу на месте"}</div>
+          ${data.hit ? `<div><b>Заказ в плейлист:</b> ${data.hit}</div>` : ""}
+          <button type="button" class="btn-copy" id="copyRsvpBtn" style="margin-top:9px; border-color:#4ade80; color:#dcfce7; background:rgba(74,222,128,0.18);">
+            📤 Скопировать ответ и отправить в чат компании
+          </button>
+        `;
+        document.getElementById("copyRsvpBtn").onclick = () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(shareText).catch(() => {});
+          document.getElementById("copyRsvpBtn").textContent = "✔ Скопировано! Просто вставь в Telegram / WhatsApp";
+        };
+      }
+
+      try {
+        const prev = JSON.parse(localStorage.getItem("muzloto_rsvp_2026") || "null");
+        if (prev && prev.name) {
+          document.getElementById("guestName").value = prev.name;
+          if (prev.hit) document.getElementById("favHit").value = prev.hit;
+          renderSavedRsvp(prev);
+        }
+      } catch {}
+
+      document.getElementById("rsvpForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("guestName").value.trim();
+        if (!name) return;
+        const drinks = Array.from(document.querySelectorAll("#drinkChoices .choice-pill.selected")).map(p => p.dataset.val);
+        const hit = document.getElementById("favHit").value.trim();
+        const payload = { name, status: selectedStatus, drinks, hit, ts: new Date().toISOString() };
+        try { localStorage.setItem("muzloto_rsvp_2026", JSON.stringify(payload)); } catch {}
+        renderSavedRsvp(payload);
+        launchConfetti();
+      });
+
+      // 6. Автономный Canvas-Конфетти (без внешних библиотек)
+      const cCanvas = document.getElementById("confettiCanvas");
+      const cCtx = cCanvas.getContext("2d");
+      let particles = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function launchConfetti() {
+        const cols = ["#ff2a5f", "#fbbf24", "#38bdf8", "#4ade80", "#e879f9", "#ffffff"];
+        for (let i = 0; i < 140; i++) {
+          particles.push({
+            x: cCanvas.width * (0.15 + Math.random() * 0.7),
+            y: cCanvas.height * 0.65,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -9 - Math.random() * 11,
+            size: 5 + Math.random() * 6,
+            color: cols[Math.floor(Math.random() * cols.length)],
+            rot: Math.random() * 360,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 1.0,
+          });
+        }
+        if (!animId) animateConfetti();
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        particles = particles.filter(p => p.life > 0.02 && p.y < cCanvas.height + 30);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= 0.008;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot * Math.PI / 180);
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          cCtx.restore();
+        }
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(animateConfetti);
+        } else {
+          animId = null;
+          cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
