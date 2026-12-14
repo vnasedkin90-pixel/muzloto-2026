@@ -692,10 +692,8 @@
           <input type="text" id="favHit" placeholder="Например: Руки Вверх — Крошка моя" />
         </div>
 
-        <button type="submit" class="btn-submit">🎉 Я В ДЕЛЕ! ПОДТВЕРДИТЬ</button>
+        <button type="submit" class="btn-submit" id="rsvpSubmitBtn">🎉 Я В ДЕЛЕ! ПОДТВЕРДИТЬ</button>
       </form>
-
-      <div class="rsvp-result" id="rsvpResult"></div>
     </section>
 
     <div class="footer-note">
@@ -865,13 +863,18 @@
         });
       });
 
-      // 5. Интерактивная RSVP форма + сохранение в localStorage
+      // 5. Интерактивная RSVP форма: по нажатию «Я В ДЕЛЕ! ПОДТВЕРДИТЬ» сразу открывает Telegram с готовым статусом
       let selectedStatus = "Я в деле! (Приду)";
+      const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
+
       document.querySelectorAll("#statusChoices .choice-pill").forEach(pill => {
         pill.addEventListener("click", () => {
           document.querySelectorAll("#statusChoices .choice-pill").forEach(p => p.classList.remove("selected"));
           pill.classList.add("selected");
           selectedStatus = pill.dataset.val;
+          rsvpSubmitBtn.textContent = selectedStatus.includes("не смогу")
+            ? "📩 ОТПРАВИТЬ ОТВЕТ"
+            : "🎉 Я В ДЕЛЕ! ПОДТВЕРДИТЬ";
         });
       });
 
@@ -879,67 +882,11 @@
         pill.addEventListener("click", () => pill.classList.toggle("selected"));
       });
 
-      function renderSavedRsvp(data) {
-        const res = document.getElementById("rsvpResult");
-        const shareText =
-          `🎄 Ответ на «Новогодний огонёк 26 декабря»:
-` +
-          `👤 Имя: ${data.name}
-` +
-          `📌 Статус: ${data.status}
-` +
-          `🍹 Напитки: ${data.drinks.join(", ") || "определюсь на месте"}` +
-          (data.hit ? `
-🎶 Хит на дискотеку: ${data.hit}` : "");
-
-        const encoded = encodeURIComponent(shareText);
-        const tgDirectUrl = `https://t.me/NASEDKINVA?text=${encoded}`;
-        const waShareUrl = `https://wa.me/?text=${encoded}`;
-
-        res.style.display = "block";
-        res.innerHTML = `
-          <div style="font-weight:800; color:#4ade80; margin-bottom:5px;">✔ Готово, ${data.name}! Последний шаг — отправь ответ организатору:</div>
-          <div><b>Статус:</b> ${data.status}</div>
-          <div><b>Напитки:</b> ${data.drinks.join(", ") || "решу на месте"}</div>
-          ${data.hit ? `<div><b>Заказ в плейлист:</b> ${data.hit}</div>` : ""}
-          <a href="${tgDirectUrl}" target="_blank" rel="noopener"
-             style="display:block; text-align:center; text-decoration:none; background:linear-gradient(135deg,#229ED9,#1d7fb8); color:#fff; font-weight:900; font-size:14px; padding:13px 12px; border-radius:12px; margin-top:11px; box-shadow:0 6px 18px rgba(34,158,217,0.4);">
-            ✈️ ОТПРАВИТЬ В TELEGRAM (@NASEDKINVA)
-          </a>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-            <a href="${waShareUrl}" target="_blank" rel="noopener"
-               style="display:block; text-align:center; text-decoration:none; background:rgba(37,211,102,0.18); border:1px solid #25D366; color:#bbf7d0; font-weight:700; font-size:12px; padding:9px 8px; border-radius:10px;">
-              💬 В WhatsApp
-            </a>
-            <button type="button" class="btn-copy" id="nativeShareBtn" style="margin-top:0; border-color:#fbbf24; color:#fef08a; background:rgba(251,191,36,0.16); font-size:12px; padding:9px 8px;">
-              📤 Поделиться / Копия
-            </button>
-          </div>
-        `;
-        res.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-        document.getElementById("nativeShareBtn").onclick = async () => {
-          const btn = document.getElementById("nativeShareBtn");
-          if (navigator.share) {
-            try {
-              await navigator.share({ title: "RSVP: Новогодний огонёк 26 декабря", text: shareText });
-              return;
-            } catch {}
-          }
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(shareText).catch(() => {});
-          }
-          btn.textContent = "✔ Скопировано!";
-          setTimeout(() => (btn.textContent = "📤 Поделиться / Копия"), 2500);
-        };
-      }
-
       try {
         const prev = JSON.parse(localStorage.getItem("muzloto_rsvp_2026") || "null");
         if (prev && prev.name) {
           document.getElementById("guestName").value = prev.name;
           if (prev.hit) document.getElementById("favHit").value = prev.hit;
-          renderSavedRsvp(prev);
         }
       } catch {}
 
@@ -951,8 +898,27 @@
         const hit = document.getElementById("favHit").value.trim();
         const payload = { name, status: selectedStatus, drinks, hit, ts: new Date().toISOString() };
         try { localStorage.setItem("muzloto_rsvp_2026", JSON.stringify(payload)); } catch {}
-        renderSavedRsvp(payload);
+
+        const shareText =
+          `🎄 Ответ на «Новогодний огонёк 26 декабря»:
+` +
+          `👤 Имя: ${name}
+` +
+          `📌 Статус: ${selectedStatus}
+` +
+          `🍹 Напитки: ${drinks.join(", ") || "определюсь на месте"}` +
+          (hit ? `
+🎶 Хит на дискотеку: ${hit}` : "");
+
+        const tgDirectUrl = `https://t.me/NASEDKINVA?text=${encodeURIComponent(shareText)}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(shareText).catch(() => {});
+        }
         launchConfetti();
+        const origLabel = rsvpSubmitBtn.textContent;
+        rsvpSubmitBtn.textContent = "✈️ Отправляем статус…";
+        setTimeout(() => { rsvpSubmitBtn.textContent = origLabel; }, 2500);
+        window.location.href = tgDirectUrl;
       });
 
       // 6. Автономный Canvas-Конфетти (без внешних библиотек)
