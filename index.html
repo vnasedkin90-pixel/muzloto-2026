@@ -151,7 +151,60 @@
       border-radius: 16px;
       padding: 12px;
       position: relative;
+      margin-top: 18px;
       box-shadow: inset 0 0 24px rgba(0,0,0,0.6), 0 0 24px rgba(255,42,95,0.22);
+    }
+    .cassette-18-badge {
+      position: absolute;
+      top: -18px;
+      right: -10px;
+      z-index: 20;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ef4444, #b91c1c 75%);
+      border: 3.5px solid #fde047;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.75), 0 0 0 3px #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(10deg);
+      pointer-events: none;
+      animation: pulse18 2.2s ease-in-out infinite;
+    }
+    .cassette-18-badge .num18 {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 0.95;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      letter-spacing: -0.5px;
+    }
+    .cassette-18-badge .sub18 {
+      font-size: 8.5px;
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    @keyframes pulse18 {
+      0%, 100% { transform: rotate(10deg) scale(1); }
+      50% { transform: rotate(10deg) scale(1.06); }
+    }
+    .gate-18-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border: 2px solid #fde047;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.55);
     }
     .cassette-label {
       background: #fefce8;
@@ -164,16 +217,17 @@
       color: #fff;
       font-size: 10px;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 5px 62px 5px 10px;
       display: flex;
       justify-content: space-between;
       border-bottom: 3px solid #f59e0b;
     }
     .cassette-name {
       color: #0f172a;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       margin: 7px 0 8px;
+      padding: 0 54px 0 8px;
       letter-spacing: 0.3px;
     }
     .tape-window {
@@ -559,8 +613,9 @@
   <div class="welcome-gate" id="welcomeGate">
     <div class="gate-box">
       <div class="gate-icon">📼🎄</div>
+      <div class="gate-18-pill">🔞 ФОРМАТ 18+ • БЕЗ ДЕТЕЙ</div>
       <div class="gate-title">Вам VIP-приглашение!</div>
-      <div class="gate-sub">Новогодний огонёк 90-х и 2000-х • <b>18+</b><br />26 декабря, 17:00 • д. Калиновка, дом 2г</div>
+      <div class="gate-sub">Новогодний огонёк 90-х и 2000-х<br />26 декабря, 17:00 • д. Калиновка, дом 2г</div>
       <button type="button" class="gate-cta" id="openInviteBtn">🔊 ОТКРЫТЬ С МУЗЫКОЙ</button>
     </div>
   </div>
@@ -573,12 +628,16 @@
     </div>
 
     <section class="hero">
-      <div class="vip-pill">★ VIP-приглашение • 26 декабря • 17:00 • 18+ ★</div>
+      <div class="vip-pill">★ VIP-приглашение • 26 декабря • 17:00 ★</div>
       <h1>НОВОГОДНИЙ ОГОНЁК</h1>
       <h2>90-х и 2000-х • Итоги года &amp; МузЛото</h2>
       <div class="hero-meme">«Давай после праздников? НЕТ, давай 26 декабря в 17:00!»</div>
 
       <div class="cassette-deck" id="cassetteDeck">
+        <div class="cassette-18-badge" aria-label="Формат 18+, без детей">
+          <span class="num18">18+</span>
+          <span class="sub18">без детей</span>
+        </div>
         <div class="cassette-label">
           <div class="cassette-stripe">
             <span>TDK • C-90 • SIDE A</span>
