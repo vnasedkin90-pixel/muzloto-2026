@@ -503,6 +503,19 @@
       color: #fff;
     }
 
+    .vpn-hint {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin: 4px 0 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #fef3c7;
+      text-align: center;
+    }
+    .vpn-hint b { color: #fde047; }
+
     .btn-submit {
       width: 100%;
       background: linear-gradient(135deg, #ff2a5f, #f59e0b);
@@ -690,6 +703,10 @@
         <div class="field">
           <label for="favHit">Любимый хит 90-х или 2000-х (для дискотеки!)</label>
           <input type="text" id="favHit" placeholder="Например: Руки Вверх — Крошка моя" />
+        </div>
+
+        <div class="vpn-hint">
+          🌐 <b>Перед отправкой включи VPN</b> — кнопка сразу откроет Telegram с готовым ответом!
         </div>
 
         <button type="submit" class="btn-submit" id="rsvpSubmitBtn">🎉 Я В ДЕЛЕ! ПОДТВЕРДИТЬ</button>
